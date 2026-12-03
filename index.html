@@ -1,71 +1,115 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mech 311 - Lab_10 Interactive Multi-Body Sim</title>
+  <title>Mech 311 - Lab 10 Interactive Simulation</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
-
-
 <body>
-  <h1>Mech 311 - Lab_10: Multi-Body Simulation</h1>
+  <h1>Mech 311 - Lab 10: Interactive Multi-Body Simulation</h1>
+
+  <p>
+    Explore how forces, collisions, and different numerical integrators
+    affect the motion of interacting bodies.
+  </p>
 
   <div class="controls">
 
-  <label for="sceneSelect">Choose scene:</label>
-  <select id="sceneSelect">
-    <option value="billiards">Billiards / Ball Pit</option>
-    <option value="gravity">Gravitational N-Body</option>
-    <option value="custom">Student Choice</option>
-  </select>
+    <label for="sceneSelect">Choose scene:</label>
+    <select id="sceneSelect">
+      <option value="billiards">Billiards / Ball Pit</option>
+      <option value="gravity">Gravitational N-Body</option>
+      <option value="custom">Student Choice</option>
+    </select>
 
-  <label for="integratorSelect">Integrator:</label>
-  <select id="integratorSelect">
-    <option value="euler">Euler-Cromer</option>
-    <option value="verlet">Velocity Verlet</option>
-  </select>
+    <label for="integratorSelect">Integrator:</label>
+    <select id="integratorSelect">
+      <option value="euler-cromer">Euler-Cromer</option>
+      <option value="verlet">Velocity Verlet</option>
+      <option value="euler">Euler</option>
+    </select>
 
-  <label for="restitution">Bounciness:</label>
-  <input
-    type="range"
-    id="restitution"
-    min="0"
-    max="1"
-    step="0.1"
-    value="1"
-  >
-  <span id="restitutionValue">1.0</span>
+    <label for="restitution">Bounciness:</label>
+    <input
+      type="range"
+      id="restitution"
+      min="0"
+      max="1"
+      step="0.1"
+      value="1"
+    >
+    <span id="restitutionValue">1.0</span>
 
-  <label for="speed">Simulation Speed:</label>
-  <input
-    type="range"
-    id="speed"
-    min="0.25"
-    max="2"
-    step="0.25"
-    value="1"
-  >
-  <span id="speedValue">1.0x</span>
+    <label for="gravity">Gravity strength:</label>
+    <input
+      type="range"
+      id="gravity"
+      min="0"
+      max="20"
+      step="0.5"
+      value="9.5"
+    >
+    <span id="gravityValue">9.5</span>
 
-  <button id="pauseButton">Pause</button>
-  <button id="stepButton">Step</button>
-  <button id="resetButton">Reset</button>
+    <label for="springStiffness">Spring stiffness:</label>
+    <input
+      type="range"
+      id="springStiffness"
+      min="1"
+      max="20"
+      step="1"
+      value="8"
+    >
+    <span id="springStiffnessValue">8</span>
 
-</div>
+    <label for="speed">Simulation speed:</label>
+    <input
+      type="range"
+      id="speed"
+      min="0.25"
+      max="2"
+      step="0.25"
+      value="1"
+    >
+    <span id="speedValue">1.00x</span>
 
+    <button id="pauseButton">Pause</button>
+    <button id="stepButton">Step</button>
+    <button id="resetButton">Reset</button>
 
+  </div>
 
+  <h2>Visual Options</h2>
 
+  <div class="visual-controls">
+    <label>
+      <input type="checkbox" id="trailsToggle">
+      Motion trails
+    </label>
 
+    <label>
+      <input type="checkbox" id="velocityToggle">
+      Velocity vectors
+    </label>
 
+    <label>
+      <input type="checkbox" id="forceToggle">
+      Force vectors
+    </label>
+  </div>
 
-
-<canvas id="canvas" width="900" height="600"></canvas>
+  <div class="simulation-container">
+    <canvas id="canvas" width="900" height="600">
+      Your browser does not support the HTML canvas element.
+      Please use a browser that supports canvas to run this simulation.
+    </canvas>
+  </div>
 
   <script type="module" src="main.js"></script>
 </body>
+
 </html>
