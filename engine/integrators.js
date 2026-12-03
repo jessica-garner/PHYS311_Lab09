@@ -1,3 +1,18 @@
+
+class Euler {
+  step(world, dt) {
+    for (const body of world.bodies) {
+      if (body.isStatic) continue;
+
+      const acceleration = body.force.mul(body.invMass);
+
+      body.pos.addScaled(body.vel, dt);
+      body.vel.addScaled(acceleration, dt);
+      body.acc = acceleration.clone();
+    }
+  }
+}
+
 class EulerCromer {
   step(world, dt) {
     for (const body of world.bodies) {
@@ -16,7 +31,6 @@ class VelocityVerlet {
   step(world, dt) {
     const oldAccelerations = new Map();
 
-    // 1. Calculate current accelerations and update positions.
     for (const body of world.bodies) {
       if (body.isStatic) continue;
 
@@ -27,7 +41,6 @@ class VelocityVerlet {
       body.pos.addScaled(oldAcc, 0.5 * dt * dt);
     }
 
-    // 2. Recalculate forces at the new positions.
     for (const body of world.bodies) {
       body.clearForce();
     }
@@ -36,7 +49,6 @@ class VelocityVerlet {
       force.apply(world);
     }
 
-    // 3. Update velocities using both accelerations.
     for (const body of world.bodies) {
       if (body.isStatic) continue;
 
@@ -49,4 +61,4 @@ class VelocityVerlet {
   }
 }
 
-export { EulerCromer, VelocityVerlet };
+export { Euler, EulerCromer, VelocityVerlet };
