@@ -1,13 +1,14 @@
+
 import { Vec2 } from "./vec2.js";
 
 let nextId = 0;
 
 class Body {
   constructor({
-    pos = new Vec2(),
-    vel = new Vec2(),
+    pos = new Vec2(0, 0),
+    vel = new Vec2(0, 0),
     mass = 1,
-    radius = 0.15,
+    radius = 0.5,
     isStatic = false,
     restitution = 1
   } = {}) {
@@ -25,15 +26,29 @@ class Body {
   }
 
   get invMass() {
-    return this.isStatic ? 0 : 1 / this.mass;
+    if (this.isStatic || this.mass <= 0) {
+      return 0;
+    }
+
+    return 1 / this.mass;
   }
 
   clearForce() {
-    this.force = new Vec2(0, 0);
+    this.force.set(0, 0);
   }
 
   kineticEnergy() {
-    return this.isStatic ? 0 : 0.5 * this.mass * this.vel.lengthSq();
+    if (this.isStatic) return 0;
+
+    return 0.5 * this.mass * this.vel.lengthSq();
+  }
+
+  momentum() {
+    if (this.isStatic) {
+      return new Vec2(0, 0);
+    }
+
+    return this.vel.mul(this.mass);
   }
 }
 
