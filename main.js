@@ -8,404 +8,577 @@ import {
   Spring,
   NewtonGravity
 } from "./engine/forces.js";
+
 import {
   Euler,
   EulerCromer,
   VelocityVerlet
 } from "./engine/integrators.js";
-import { World } from "./engine/world.js";
 
+import { World } from "./engine/world.js";
 import { Camera } from "./render/camera.js";
 import { Renderer } from "./render/renderer.js";
-import { HUD } from "./render/hud.js";
 
-// Canvas and rendering setup.
 const canvas = document.getElementById("canvas");
+
+if (!canvas) {
+  throw new Error('Could not find the canvas element with id="canvas".');
+}
+
 const ctx = canvas.getContext("2d");
 
-const camera = new Camera(canvas, 20);
-const renderer = new Renderer(canvas, camera);
-const hud = new HUD();
-
-// Simulation settings.
-let integrator = new EulerCromer();
-let paused = false;
-let stepOnce = false;
-let speed = 1;
-
-let previousTime = 0;
-let accumulator = 0;
-
-const fixedDt = 1 / 120;
-const maxFrameTime = 0.05;
-
-let fps = 0;
-let frameCount = 0;
-let fpsTimer = 0;
-
-// HTML controls.
 const sceneSelect = document.getElementById("sceneSelect");
 const integratorSelect = document.getElementById("integratorSelect");
 
 const restitutionSlider = document.getElementById("restitution");
-const restitutionValue = document.getElementById("restitutionValue");
-
 const gravitySlider = document.getElementById("gravity");
-const gravityValue = document.getElementById("gravityValue");
-
-const springStiffnessSlider =
-  document.getElementById("springStiffness");
-const springStiffnessValue =
-  document.getElementById("springStiffnessValue");
-
+const springSlider = document.getElementById("springStiffness");
 const speedSlider = document.getElementById("speed");
+
+const restitutionValue = document.getElementById("restitutionValue");
+const gravityValue = document.getElementById("gravityValue");
+const springValue = document.getElementById("springStiffnessValue");
 const speedValue = document.getElementById("speedValue");
 
 const pauseButton = document.getElementById("pauseButton");
 const stepButton = document.getElementById("stepButton");
 const resetButton = document.getElementById("resetButton");
 
-// Visual toggles.
 const trailsToggle = document.getElementById("trailsToggle");
 const velocityToggle = document.getElementById("velocityToggle");
 const forceToggle = document.getElementById("forceToggle");
 
-// Create scenes.
-function createScene(name) {
-  const world = new World({
-    bounds: {
-      left: -24,
-      right: 24,
-      bottom: -16,
-      top: 16
-    },
-    integrator
+// Simulation settings
+const FIXED_DT = 1 / 120;
+const MAX_FRAME_TIME = 0.05;
+
+let accumulator = 0;
+let previousTime = 0;
+let speedMultiplier = 1;
+let paused = false;
+let singleStepRequested = false;
+
+let world;
+let camera;
+let renderer;
+let pointerInput;
+
+let currentScene = "billiards";
+let currentIntegrator = "euler-cromer";
+
+let initialEnergy = 0;
+
+// Create the camera and renderer.
+camera = new Camera(canvas, 20);
+renderer = new Renderer(canvas, ctx, camera);
+
+// Create a coordinate display if the HTML does not already contain one.
+let coordinateDisplay = document.getElementById("cursorCoordinates");
+
+if (!coordinateDisplay) {
+  coordinateDisplay = document.createElement("div");
+  coordinateDisplay.id = "cursorCoordinates";
+  coordinateDisplay.textContent = "Cursor: x = 0.00, y = 0.00";
+  canvas.parentElement.appendChild(coordinateDisplay);
+}
+
+// Create a diagnostics display if one does not already exist.
+let diagnosticsDisplay = document.getElementById("diagnostics");
+
+if (!diagnosticsDisplay) {
+  diagnosticsDisplay = document.createElement("div");
+  diagnosticsDisplay.id = "diagnostics";
+  canvas.parentElement.appendChild(diagnosticsDisplay);
+}
+
+function getIntegrator(name) {
+  if (name === "euler") return new Euler();
+  if (name === "verlet") return new VelocityVerlet();
+
+  return new EulerCromer();
+}
+
+function getSliderValue(slider, fallback) {
+  if (!slider) return fallback;
+
+  const value = parseFloat(slider.value);
+
+  return Number.isFinite(value) ? value : fallback;
+}
+
+function updateSliderLabels() {
+  if (restitutionValue && restitutionSlider) {
+    restitutionValue.textContent =
+      getSliderValue(restitutionSlider, 0.9).toFixed(2);
+  }
+
+  if (gravityValue && gravitySlider) {
+    gravityValue.textContent =
+      getSliderValue(gravitySlider, 9.8).toFixed(2);
+  }
+
+  if (springValue && springSlider) {
+    springValue.textContent =
+      getSliderValue(springSlider, 8).toFixed(2);
+  }
+
+  if (speedValue && speedSlider) {
+    speedValue.textContent =
+      getSliderValue(speedSlider, 1).toFixed(2) + "x";
+  }
+}
+
+function getCanvasBounds() {
+  return {
+    left: -20,
+    right: 20,
+    bottom: -12,
+    top: 12
+  };
+}
+
+function createBilliardsScene() {
+  const bounds = getCanvasBounds();
+
+  const newWorld = new World({
+    bounds,
+    integrator: getIntegrator(currentIntegrator)
   });
 
-  if (name === "billiards") {
-    const numberOfBodies = 20;
-    const columns = Math.ceil(Math.sqrt(numberOfBodies));
-    const rows = Math.ceil(numberOfBodies / columns);
+  const restitution = getSliderValue(restitutionSlider, 0.9);
 
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < columns; col++) {
-        if (row * columns + col >= numberOfBodies) break;
+  const columns = 5;
+  const rows = 4;
+  const spacing = 1.8;
 
-        world.addBody(new Body({
-          pos: new Vec2(-8 + col * 2, -3 + row * 2),
-          vel: new Vec2(
-            (Math.random() - 0.5) * 8,
-            (Math.random() - 0.5) * 8
-          ),
-          mass: 1,
-          radius: 0.5,
-          restitution: Number(restitutionSlider.value)
-        }));
-      }
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const x = (column - (columns - 1) / 2) * spacing;
+      const y = (row - (rows - 1) / 2) * spacing;
+
+      const body = new Body({
+        pos: new Vec2(x, y),
+        vel: new Vec2(
+          (Math.random() - 0.5) * 5,
+          (Math.random() - 0.5) * 5
+        ),
+        mass: 1,
+        radius: 0.5,
+        restitution
+      });
+
+      newWorld.addBody(body);
     }
   }
 
-  else if (name === "gravity") {
-    const gravityForce = new NewtonGravity(
-      Number(gravitySlider.value) / 9.5,
-      0.5
-    );
-
-    world.addForce(gravityForce);
-
-    world.addBody(new Body({
-      pos: new Vec2(-5, 0),
-      vel: new Vec2(0, 1),
-      mass: 10,
-      radius: 0.5,
-      restitution: Number(restitutionSlider.value)
-    }));
-
-    world.addBody(new Body({
-      pos: new Vec2(5, 0),
-      vel: new Vec2(0, -1),
-      mass: 10,
-      radius: 0.5,
-      restitution: Number(restitutionSlider.value)
-    }));
-
-    world.addBody(new Body({
-      pos: new Vec2(0, 7),
-      vel: new Vec2(-1, 0),
-      mass: 5,
-      radius: 0.4,
-      restitution: Number(restitutionSlider.value)
-    }));
-  }
-
-  else if (name === "custom") {
-    const anchor = world.addBody(new Body({
-      pos: new Vec2(0, 7),
-      mass: 1,
-      radius: 0.5,
-      isStatic: true
-    }));
-
-    const bob = world.addBody(new Body({
-      pos: new Vec2(4, 3),
-      vel: new Vec2(0, 0),
-      mass: 1,
-      radius: 0.6,
-      restitution: Number(restitutionSlider.value)
-    }));
-
-    world.addForce(
-      new Gravity(
-        new Vec2(0, -Number(gravitySlider.value))
-      )
-    );
-
-    world.addForce(
-      new Spring(
-        anchor,
-        bob,
-        Number(springStiffnessSlider.value),
-        5
-      )
-    );
-  }
-
-  return world;
+  return newWorld;
 }
 
-// Start simulation.
-let world = createScene(sceneSelect.value);
-hud.resetEnergy(world);
-
-// Pointer interaction.
-const pointerInput = setupPointerInput(
-  canvas,
-  camera,
-  () => world
-);
-
-// Update visual options.
-function updateVisuals() {
-  renderer.setVisuals({
-    trails: trailsToggle.checked,
-    velocityVectors: velocityToggle.checked,
-    forceVectors: forceToggle.checked
+function createGravityScene() {
+  const newWorld = new World({
+    bounds: getCanvasBounds(),
+    integrator: getIntegrator(currentIntegrator)
   });
+
+  const gravityStrength = getSliderValue(gravitySlider, 9.8);
+
+  newWorld.addForce(
+    newtonGravityForScene()
+  );
+
+  newWorld.addBody(new Body({
+    pos: new Vec2(-5, 0),
+    vel: new Vec2(0, 1.2),
+    mass: 8,
+    radius: 0.9,
+    restitution: 1
+  }));
+
+  newWorld.addBody(new Body({
+    pos: new Vec2(5, 0),
+    vel: new Vec2(0, -1.2),
+    mass: 8,
+    radius: 0.9,
+    restitution: 1
+  }));
+
+  newWorld.addBody(new Body({
+    pos: new Vec2(0, 5),
+    vel: new Vec2(-1.2, 0),
+    mass: 2,
+    radius: 0.55,
+    restitution: 1
+  }));
+
+  // Use the gravity slider to control the gravitational constant
+  // in this scene.
+  newWorld.forces[0].G = gravityStrength / 9.8;
+
+  return newWorld;
 }
 
-trailsToggle.addEventListener("change", updateVisuals);
-velocityToggle.addEventListener("change", updateVisuals);
-forceToggle.addEventListener("change", updateVisuals);
+function newtonGravityForScene() {
+  return new NewtonGravity(1);
+}
 
-updateVisuals();
+function createSpringScene() {
+  const newWorld = new World({
+    bounds: getCanvasBounds(),
+    integrator: getIntegrator(currentIntegrator)
+  });
 
-// Apply current bounciness to all movable bodies.
-function updateRestitution() {
-  const value = Number(restitutionSlider.value);
+  const gravityStrength = getSliderValue(gravitySlider, 9.8);
+  const stiffness = getSliderValue(springSlider, 8);
 
-  restitutionValue.textContent = value.toFixed(1);
+  const anchor = new Body({
+    pos: new Vec2(0, 7),
+    mass: 1,
+    radius: 0.25,
+    isStatic: true
+  });
+
+  const bob = new Body({
+    pos: new Vec2(4, 3),
+    vel: new Vec2(0, 0),
+    mass: 1,
+    radius: 0.65
+  });
+
+  newWorld.addBody(anchor);
+  newWorld.addBody(bob);
+
+  newWorld.addForce(
+    new Gravity(new Vec2(0, -gravityStrength))
+  );
+
+  newWorld.addForce(
+    new Spring(anchor, bob, stiffness, 5, 0.5)
+  );
+
+  return newWorld;
+}
+
+function createScene() {
+  if (currentScene === "gravity") {
+    return createGravityScene();
+  }
+
+  if (currentScene === "custom") {
+    return createSpringScene();
+  }
+
+  return createBilliardsScene();
+}
+
+function calculateKineticEnergy() {
+  let energy = 0;
 
   for (const body of world.bodies) {
-    body.restitution = value;
+    energy += body.kineticEnergy();
+  }
+
+  return energy;
+}
+
+function calculateMomentum() {
+  let momentumX = 0;
+  let momentumY = 0;
+
+  for (const body of world.bodies) {
+    if (body.isStatic) continue;
+
+    momentumX += body.mass * body.vel.x;
+    momentumY += body.mass * body.vel.y;
+  }
+
+  return new Vec2(momentumX, momentumY);
+}
+
+function resetEnergyBaseline() {
+  initialEnergy = calculateKineticEnergy();
+}
+
+function resetSimulation() {
+  world = createScene();
+
+  accumulator = 0;
+  singleStepRequested = false;
+
+  renderer.clearTrails();
+  renderer.setSlingshotPreview(null);
+
+  resetEnergyBaseline();
+}
+
+function updateIntegrator() {
+  if (!integratorSelect) return;
+
+  currentIntegrator = integratorSelect.value;
+  world.integrator = getIntegrator(currentIntegrator);
+}
+
+function updateSpeed() {
+  speedMultiplier = Math.max(
+    0.25,
+    Math.min(2, getSliderValue(speedSlider, 1))
+  );
+
+  updateSliderLabels();
+}
+
+function updateVisualSettings() {
+  if (trailsToggle) {
+    renderer.showTrails = trailsToggle.checked;
+  }
+
+  if (velocityToggle) {
+    renderer.showVelocity = velocityToggle.checked;
+  }
+
+  if (forceToggle) {
+    renderer.showForces = forceToggle.checked;
   }
 }
 
-// Scene selector.
-sceneSelect.addEventListener("change", () => {
-  world = createScene(sceneSelect.value);
+// Set up pointer input, including dragging and slingshot aiming.
+pointerInput = setupPointerInput(
+  canvas,
+  camera,
+  () => world,
+  {
+    onPositionChange(position) {
+      renderer.setPointerPosition(position);
 
-  accumulator = 0;
-  stepOnce = false;
+      coordinateDisplay.textContent =
+        `Cursor: x = ${position.x.toFixed(2)}, ` +
+        `y = ${position.y.toFixed(2)}`;
+    },
 
-  hud.resetEnergy(world);
-});
-
-// Bounciness slider.
-restitutionSlider.addEventListener("input", () => {
-  updateRestitution();
-});
-
-// Gravity slider.
-gravitySlider.addEventListener("input", () => {
-  const value = Number(gravitySlider.value);
-
-  gravityValue.textContent = value.toFixed(1);
-
-  for (const force of world.forces) {
-    if (force instanceof Gravity) {
-      force.g.y = -value;
-    }
-
-    if (force instanceof NewtonGravity) {
-      force.G = value / 9.5;
+    onSlingshotPreview(preview) {
+      renderer.setSlingshotPreview(preview);
     }
   }
-});
+);
 
-// Spring stiffness slider.
-springStiffnessSlider.addEventListener("input", () => {
-  const value = Number(springStiffnessSlider.value);
+// Connect the controls.
+if (sceneSelect) {
+  sceneSelect.addEventListener("change", () => {
+    currentScene = sceneSelect.value;
+    resetSimulation();
+  });
+}
 
-  springStiffnessValue.textContent = value.toFixed(0);
+if (integratorSelect) {
+  integratorSelect.addEventListener("change", updateIntegrator);
+}
 
-  for (const force of world.forces) {
-    if (force instanceof Spring) {
-      force.stiffness = value;
+if (restitutionSlider) {
+  restitutionSlider.addEventListener("input", () => {
+    updateSliderLabels();
+
+    for (const body of world.bodies) {
+      if (!body.isStatic) {
+        body.restitution = getSliderValue(
+          restitutionSlider,
+          0.9
+        );
+      }
     }
-  }
-});
+  });
+}
 
-// Simulation speed slider.
-speedSlider.addEventListener("input", () => {
-  speed = Number(speedSlider.value);
-  speedValue.textContent = speed.toFixed(2) + "x";
-});
+if (gravitySlider) {
+  gravitySlider.addEventListener("input", () => {
+    updateSliderLabels();
+    resetSimulation();
+  });
+}
 
-// Integrator selector.
-integratorSelect.addEventListener("change", () => {
-  const choice = integratorSelect.value;
+if (springSlider) {
+  springSlider.addEventListener("input", () => {
+    updateSliderLabels();
+    resetSimulation();
+  });
+}
 
-  if (choice === "euler") {
-    integrator = new Euler();
-  }
-  else if (choice === "euler-cromer") {
-    integrator = new EulerCromer();
-  }
-  else {
-    integrator = new VelocityVerlet();
-  }
+if (speedSlider) {
+  speedSlider.addEventListener("input", updateSpeed);
+}
 
-  world.integrator = integrator;
-});
+if (pauseButton) {
+  pauseButton.addEventListener("click", () => {
+    paused = !paused;
+    pauseButton.textContent = paused ? "Resume" : "Pause";
+  });
+}
 
-// Pause / Resume.
-pauseButton.addEventListener("click", () => {
-  paused = !paused;
-  pauseButton.textContent = paused ? "Resume" : "Pause";
-});
+if (stepButton) {
+  stepButton.addEventListener("click", () => {
+    if (paused) {
+      singleStepRequested = true;
+    }
+  });
+}
 
-// Single step.
-stepButton.addEventListener("click", () => {
-  paused = true;
-  stepOnce = true;
-  accumulator = 0;
-  pauseButton.textContent = "Resume";
-});
+if (resetButton) {
+  resetButton.addEventListener("click", resetSimulation);
+}
 
-// Reset.
-resetButton.addEventListener("click", () => {
-  world = createScene(sceneSelect.value);
+if (trailsToggle) {
+  trailsToggle.addEventListener("change", updateVisualSettings);
+}
 
-  accumulator = 0;
-  stepOnce = false;
-  paused = false;
+if (velocityToggle) {
+  velocityToggle.addEventListener("change", updateVisualSettings);
+}
 
-  pauseButton.textContent = "Pause";
-
-  hud.resetEnergy(world);
-});
+if (forceToggle) {
+  forceToggle.addEventListener("change", updateVisualSettings);
+}
 
 // Keyboard controls.
-window.addEventListener("keydown", (event) => {
-  if (event.target?.closest?.("input, select, textarea, button")) {
+window.addEventListener("keydown", event => {
+  const target = event.target;
+
+  if (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLSelectElement ||
+    target instanceof HTMLTextAreaElement
+  ) {
     return;
   }
 
   if (event.code === "Space") {
     event.preventDefault();
-    pauseButton.click();
+
+    paused = !paused;
+
+    if (pauseButton) {
+      pauseButton.textContent = paused ? "Resume" : "Pause";
+    }
   }
 
-  if (event.code === "Period") {
-    event.preventDefault();
-    stepButton.click();
+  if (event.key === ".") {
+    if (paused) {
+      singleStepRequested = true;
+    }
   }
 
-  if (event.code === "KeyR") {
-    resetButton.click();
+  if (event.key.toLowerCase() === "r") {
+    resetSimulation();
   }
 
-  if (
-    event.code === "Equal" ||
-    event.code === "NumpadAdd"
-  ) {
-    speed = Math.min(2, speed + 0.25);
-    speedSlider.value = speed;
-    speedValue.textContent = speed.toFixed(2) + "x";
+  if (event.key === "+" || event.key === "=") {
+    speedMultiplier = Math.min(2, speedMultiplier + 0.25);
+
+    if (speedSlider) {
+      speedSlider.value = speedMultiplier;
+    }
+
+    updateSliderLabels();
   }
 
-  if (
-    event.code === "Minus" ||
-    event.code === "NumpadSubtract"
-  ) {
-    speed = Math.max(0.25, speed - 0.25);
-    speedSlider.value = speed;
-    speedValue.textContent = speed.toFixed(2) + "x";
-  }
+  if (event.key === "-") {
+    speedMultiplier = Math.max(0.25, speedMultiplier - 0.25);
 
-  if (event.code === "KeyI") {
-    integratorSelect.selectedIndex =
-      (integratorSelect.selectedIndex + 1) %
-      integratorSelect.options.length;
+    if (speedSlider) {
+      speedSlider.value = speedMultiplier;
+    }
 
-    integratorSelect.dispatchEvent(
-      new Event("change")
-    );
+    updateSliderLabels();
   }
 });
 
-// Animation loop.
+// Responsive canvas with device-pixel-ratio support.
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+
+  const width = Math.max(1, Math.round(rect.width * dpr));
+  const height = Math.max(1, Math.round(rect.height * dpr));
+
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+
+  const bounds = world ? world.bounds : getCanvasBounds();
+
+  const horizontalScale =
+    canvas.width / (bounds.right - bounds.left);
+
+  const verticalScale =
+    canvas.height / (bounds.top - bounds.bottom);
+
+  camera.scale = Math.min(horizontalScale, verticalScale) * 0.85;
+
+  renderer.clearTrails();
+}
+
+window.addEventListener("resize", resizeCanvas);
+
+// Update diagnostics shown on the page.
+function updateDiagnostics() {
+  const kineticEnergy = calculateKineticEnergy();
+  const momentum = calculateMomentum();
+
+  const energyDifference = kineticEnergy - initialEnergy;
+
+  const energyDrift = initialEnergy === 0
+    ? 0
+    : (energyDifference / initialEnergy) * 100;
+
+  diagnosticsDisplay.textContent =
+    `Time: ${world.time.toFixed(2)} s | ` +
+    `Kinetic Energy: ${kineticEnergy.toFixed(3)} | ` +
+    `Energy Change: ${energyDrift.toFixed(2)}% | ` +
+    `Momentum: (${momentum.x.toFixed(2)}, ${momentum.y.toFixed(2)})`;
+}
+
+// Main animation loop.
 function animate(timestamp) {
-  if (previousTime === 0) {
+  if (!previousTime) {
     previousTime = timestamp;
   }
 
   let frameTime = (timestamp - previousTime) / 1000;
   previousTime = timestamp;
 
-  frameTime = Math.min(frameTime, maxFrameTime);
-
-  const physicsStart = performance.now();
+  frameTime = Math.min(frameTime, MAX_FRAME_TIME);
 
   if (!paused) {
-    accumulator += frameTime * speed;
-  }
+    accumulator += frameTime * speedMultiplier;
 
-  if (paused && stepOnce) {
-    world.step(fixedDt);
-    stepOnce = false;
-  }
-  else if (!paused) {
-    while (accumulator >= fixedDt) {
-      world.step(fixedDt);
-      accumulator -= fixedDt;
+    while (accumulator >= FIXED_DT) {
+      world.step(FIXED_DT);
+      accumulator -= FIXED_DT;
     }
+  } else if (singleStepRequested) {
+    world.step(FIXED_DT);
+    singleStepRequested = false;
+    accumulator = 0;
   }
-
-  const physicsMs = performance.now() - physicsStart;
-
-  frameCount++;
-  fpsTimer += frameTime;
-
-  if (fpsTimer >= 1) {
-    fps = frameCount / fpsTimer;
-    frameCount = 0;
-    fpsTimer = 0;
-  }
-
-  const renderStart = performance.now();
 
   renderer.render(world);
-
-  const renderMs = performance.now() - renderStart;
-
-  hud.render(ctx, world, {
-    fps,
-    physicsMs,
-    renderMs
-  });
+  updateDiagnostics();
 
   requestAnimationFrame(animate);
 }
+
+// Initial setup.
+updateSliderLabels();
+updateSpeed();
+updateVisualSettings();
+
+if (integratorSelect) {
+  currentIntegrator = integratorSelect.value;
+}
+
+if (sceneSelect) {
+  currentScene = sceneSelect.value;
+}
+
+resetSimulation();
+resizeCanvas();
 
 requestAnimationFrame(animate);
