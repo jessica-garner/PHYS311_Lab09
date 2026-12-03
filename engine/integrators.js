@@ -8,6 +8,7 @@ class Euler {
 
       body.pos.addScaled(body.vel, dt);
       body.vel.addScaled(acceleration, dt);
+
       body.acc = acceleration.clone();
     }
   }
@@ -22,6 +23,7 @@ class EulerCromer {
 
       body.vel.addScaled(acceleration, dt);
       body.pos.addScaled(body.vel, dt);
+
       body.acc = acceleration.clone();
     }
   }
@@ -31,16 +33,19 @@ class VelocityVerlet {
   step(world, dt) {
     const oldAccelerations = new Map();
 
+    // Calculate the initial acceleration and update positions.
     for (const body of world.bodies) {
       if (body.isStatic) continue;
 
-      const oldAcc = body.force.mul(body.invMass);
-      oldAccelerations.set(body, oldAcc);
+      const oldAcceleration = body.force.mul(body.invMass);
+
+      oldAccelerations.set(body, oldAcceleration.clone());
 
       body.pos.addScaled(body.vel, dt);
-      body.pos.addScaled(oldAcc, 0.5 * dt * dt);
+      body.pos.addScaled(oldAcceleration, 0.5 * dt * dt);
     }
 
+    // Recalculate forces at the new positions.
     for (const body of world.bodies) {
       body.clearForce();
     }
@@ -49,16 +54,25 @@ class VelocityVerlet {
       force.apply(world);
     }
 
+    // Use the average of the old and new accelerations.
     for (const body of world.bodies) {
       if (body.isStatic) continue;
 
-      const oldAcc = oldAccelerations.get(body);
-      const newAcc = body.force.mul(body.invMass);
+      const oldAcceleration = oldAccelerations.get(body);
+      const newAcceleration = body.force.mul(body.invMass);
 
-      body.vel.addScaled(oldAcc.add(newAcc), 0.5 * dt);
-      body.acc = newAcc.clone();
+      body.vel.addScaled(
+        oldAcceleration.add(newAcceleration),
+        0.5 * dt
+      );
+
+      body.acc = newAcceleration.clone();
     }
   }
 }
 
-export { Euler, EulerCromer, VelocityVerlet };
+export {
+  Euler,
+  EulerCromer,
+  VelocityVerlet
+};
