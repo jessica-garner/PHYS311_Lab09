@@ -1,8 +1,14 @@
+
 import { resolveCollisions } from "./collisions.js";
 
 class World {
   constructor({
-    bounds = { left: -40, right: 25, bottom: -20, top: 20 },
+    bounds = {
+      left: -20,
+      right: 20,
+      bottom: -12,
+      top: 12
+    },
     integrator
   } = {}) {
     this.bodies = [];
@@ -10,6 +16,7 @@ class World {
     this.integrator = integrator;
     this.bounds = bounds;
     this.time = 0;
+    this.stepCount = 0;
   }
 
   addBody(body) {
@@ -22,25 +29,52 @@ class World {
     return force;
   }
 
-  step(dt) {
-    // 1. Clear accumulated forces.
+  removeForce(force) {
+    this.forces = this.forces.filter(
+      existingForce => existingForce !== force
+    );
+  }
+
+  clearForces() {
     for (const body of this.bodies) {
       body.clearForce();
     }
+  }
 
-    // 2. Apply all forces.
+  applyForces() {
     for (const force of this.forces) {
       force.apply(this);
     }
+  }
 
-    // 3. Integrate motion.
+  step(dt) {
+    if (!Number.isFinite(dt) || dt <= 0) {
+      throw new Error("The timestep must be a positive number.");
+    }
+
+    if (!this.integrator) {
+      throw new Error("No integration method has been selected.");
+    }
+
+    // Reset forces before calculating the next physics step.
+    this.clearForces();
+
+    // Apply gravity, springs, drag, and other forces.
+    this.applyForces();
+
+    // Advance all moving bodies by one timestep.
     this.integrator.step(this, dt);
 
-    // 4. Resolve collisions.
+    // Resolve collisions after the positions have been updated.
     resolveCollisions(this);
 
-    // 5. Advance simulation time.
     this.time += dt;
+    this.stepCount++;
+  }
+
+  resetTime() {
+    this.time = 0;
+    this.stepCount = 0;
   }
 }
 
