@@ -1,3 +1,4 @@
+
 class Camera {
   constructor(canvas, scale = 20) {
     this.canvas = canvas;
