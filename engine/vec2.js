@@ -5,20 +5,74 @@ class Vec2 {
     this.y = y;
   }
 
-  add(v) {
-    return new Vec2(this.x + v.x, this.y + v.y);
+  clone() {
+    return new Vec2(this.x, this.y);
   }
 
-  sub(v) {
-    return new Vec2(this.x - v.x, this.y - v.y);
+  set(x, y) {
+    this.x = x;
+    this.y = y;
+    return this;
   }
 
-  mul(s) {
-    return new Vec2(this.x * s, this.y * s);
+  add(vector) {
+    return new Vec2(
+      this.x + vector.x,
+      this.y + vector.y
+    );
   }
 
-  dot(v) {
-    return this.x * v.x + this.y * v.y;
+  addTo(vector) {
+    this.x += vector.x;
+    this.y += vector.y;
+    return this;
+  }
+
+  sub(vector) {
+    return new Vec2(
+      this.x - vector.x,
+      this.y - vector.y
+    );
+  }
+
+  subFrom(vector) {
+    this.x -= vector.x;
+    this.y -= vector.y;
+    return this;
+  }
+
+  mul(scalar) {
+    return new Vec2(
+      this.x * scalar,
+      this.y * scalar
+    );
+  }
+
+  scale(scalar) {
+    this.x *= scalar;
+    this.y *= scalar;
+    return this;
+  }
+
+  div(scalar) {
+    if (scalar === 0) {
+      throw new Error("Cannot divide a vector by zero.");
+    }
+
+    return new Vec2(
+      this.x / scalar,
+      this.y / scalar
+    );
+  }
+
+  addScaled(vector, scalar) {
+    this.x += vector.x * scalar;
+    this.y += vector.y * scalar;
+    return this;
+  }
+
+  dot(vector) {
+    return this.x * vector.x + this.y * vector.y;
   }
 
   lengthSq() {
@@ -29,26 +83,32 @@ class Vec2 {
     return Math.sqrt(this.lengthSq());
   }
 
-  normalized() {
-    const len = this.length();
-    if (len === 0) return new Vec2(0, 0);
-    return this.mul(1 / len);
+  normalize() {
+    const magnitude = this.length();
+
+    if (magnitude === 0) {
+      return new Vec2(0, 0);
+    }
+
+    return this.div(magnitude);
   }
 
-  clone() {
-    return new Vec2(this.x, this.y);
+  distanceTo(vector) {
+    const dx = this.x - vector.x;
+    const dy = this.y - vector.y;
+
+    return Math.sqrt(dx * dx + dy * dy);
   }
 
-  addTo(v) {
-    this.x += v.x;
-    this.y += v.y;
-    return this;
+  distanceToSq(vector) {
+    const dx = this.x - vector.x;
+    const dy = this.y - vector.y;
+
+    return dx * dx + dy * dy;
   }
 
-  addScaled(v, s) {
-    this.x += v.x * s;
-    this.y += v.y * s;
-    return this;
+  negate() {
+    return new Vec2(-this.x, -this.y);
   }
 }
 
