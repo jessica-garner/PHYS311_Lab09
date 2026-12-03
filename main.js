@@ -120,54 +120,12 @@ function createScene(name) {
 let world = createScene("billiards");
 hud.resetEnergy(world);
 
-// Mouse interaction
-let selectedBody = null;
-let isDragging = false;
-
-canvas.addEventListener("mousedown", (event) => {
-  const rect = canvas.getBoundingClientRect();
-  const mouseX = event.clientX - rect.left;
-  const mouseY = event.clientY - rect.top;
-  const mouse = camera.toWorld(mouseX, mouseY);
-
-  selectedBody = null;
-
-  for (const body of world.bodies) {
-    const dx = body.pos.x - mouse.x;
-    const dy = body.pos.y - mouse.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-
-    if (distance <= body.radius) {
-      selectedBody = body;
-      isDragging = true;
-      break;
-    }
-  }
-});
-
-canvas.addEventListener("mousemove", (event) => {
-  if (!isDragging || !selectedBody) return;
-
-  const rect = canvas.getBoundingClientRect();
-  const mouseX = event.clientX - rect.left;
-  const mouseY = event.clientY - rect.top;
-  const mouse = camera.toWorld(mouseX, mouseY);
-
-  selectedBody.pos.x = mouse.x;
-  selectedBody.pos.y = mouse.y;
-  selectedBody.vel.x = 0;
-  selectedBody.vel.y = 0;
-});
-
-canvas.addEventListener("mouseup", () => {
-  isDragging = false;
-  selectedBody = null;
-});
-
-canvas.addEventListener("mouseleave", () => {
-  isDragging = false;
-  selectedBody = null;
-});
+// Pointer interaction
+const pointerInput = setupPointerInput(
+  canvas,
+  camera,
+  () => world
+);
 
 // Scene selector
 const sceneSelect = document.getElementById("sceneSelect");
