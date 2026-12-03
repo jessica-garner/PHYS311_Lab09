@@ -1,1 +1,4 @@
-
+What surprised you about designing for a user rather than for yourself?  What's your final project going to be?  Any thoughts already
+I was surprised at how much I would have to code to simplify the framework for a user. In my head, I imagined a user that basically didn't understand a lot of physics/code, but still wanted to use this simulation 
+(or even a random stranger who stumbled on this simulation). I knew i wanted the visuals to be very obvious, but I didn't realize just how complicated, for example, structuring coordinates around particular borders instead of
+the general computer screen could be.
