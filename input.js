@@ -5,9 +5,11 @@ import { MouseSpring } from "./engine/forces.js";
 function eventToWorld(event, canvas, camera) {
   const rect = canvas.getBoundingClientRect();
 
-  // Convert browser coordinates to the canvas's internal pixel coordinates.
-  const pixelX = (event.clientX - rect.left) * (canvas.width / rect.width);
-  const pixelY = (event.clientY - rect.top) * (canvas.height / rect.height);
+  const pixelX =
+    (event.clientX - rect.left) * (canvas.width / rect.width);
+
+  const pixelY =
+    (event.clientY - rect.top) * (canvas.height / rect.height);
 
   return camera.toWorld(pixelX, pixelY);
 }
@@ -49,9 +51,9 @@ function setupPointerInput(canvas, camera, getWorld, options = {}) {
   let dragMode = null;
 
   function updatePosition(event) {
-    pointerPosition = new Vec2(
-      ...Object.values(eventToWorld(event, canvas, camera))
-    );
+    const position = eventToWorld(event, canvas, camera);
+
+    pointerPosition = new Vec2(position.x, position.y);
 
     onPositionChange(pointerPosition);
   }
@@ -60,6 +62,7 @@ function setupPointerInput(canvas, camera, getWorld, options = {}) {
     if (!mouseSpring) return;
 
     const world = getWorld();
+
     world.forces = world.forces.filter(
       force => force !== mouseSpring
     );
@@ -80,11 +83,14 @@ function setupPointerInput(canvas, camera, getWorld, options = {}) {
       removeMouseSpring();
     }
 
-    if (dragMode === "slingshot" && slingshotBody) {
+    if (
+      dragMode === "slingshot" &&
+      slingshotBody &&
+      slingshotCurrent
+    ) {
       const dx = slingshotStart.x - slingshotCurrent.x;
       const dy = slingshotStart.y - slingshotCurrent.y;
 
-      // Launch velocity is proportional to the pull-back distance.
       slingshotBody.vel.x = dx * launchScale;
       slingshotBody.vel.y = dy * launchScale;
 
@@ -98,8 +104,9 @@ function setupPointerInput(canvas, camera, getWorld, options = {}) {
   canvas.addEventListener("pointerdown", event => {
     event.preventDefault();
 
-    const world = getWorld();
     updatePosition(event);
+
+    const world = getWorld();
 
     activePointerId = event.pointerId;
     canvas.setPointerCapture(event.pointerId);
@@ -108,7 +115,6 @@ function setupPointerInput(canvas, camera, getWorld, options = {}) {
 
     if (!body) return;
 
-    // Shift-click a body to use slingshot mode.
     if (event.shiftKey) {
       slingshotBody = body;
       slingshotStart = new Vec2(body.pos.x, body.pos.y);
@@ -118,6 +124,7 @@ function setupPointerInput(canvas, camera, getWorld, options = {}) {
       );
 
       dragMode = "slingshot";
+
       onSlingshotPreview({
         start: slingshotStart,
         current: slingshotCurrent,
@@ -127,8 +134,8 @@ function setupPointerInput(canvas, camera, getWorld, options = {}) {
       return;
     }
 
-    // Normal click-and-drag uses a spring force.
     selectedBody = body;
+
     mouseSpring = new MouseSpring(
       selectedBody,
       pointerPosition
@@ -138,11 +145,15 @@ function setupPointerInput(canvas, camera, getWorld, options = {}) {
     dragMode = "grab";
   });
 
-  canvas.addEventListener("pointermove", event => {
+  // Listen on the window so movement is detected even if
+  // another element is covering part of the canvas.
+  window.addEventListener("pointermove", event => {
     updatePosition(event);
 
-    if (activePointerId !== null &&
-        event.pointerId !== activePointerId) {
+    if (
+      activePointerId !== null &&
+      event.pointerId !== activePointerId
+    ) {
       return;
     }
 
@@ -164,8 +175,9 @@ function setupPointerInput(canvas, camera, getWorld, options = {}) {
     }
   });
 
-  canvas.addEventListener("pointerup", releasePointer);
-  canvas.addEventListener("pointercancel", releasePointer);
+  window.addEventListener("pointerup", releasePointer);
+  window.addEventListener("pointercancel", releasePointer);
+
   canvas.addEventListener("lostpointercapture", releasePointer);
 
   return {
