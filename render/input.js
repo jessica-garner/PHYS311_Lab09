@@ -1,6 +1,5 @@
 
-import { setupPointerInput } from "./input.js";
-
+import { MouseSpring } from "./engine/forces.js";
 
 function eventToWorld(event, canvas, camera) {
   const rect = canvas.getBoundingClientRect();
@@ -30,26 +29,6 @@ function bodyAt(world, position) {
   return null;
 }
 
-class MouseSpring {
-  constructor(body, target, stiffness = 80, damping = 12) {
-    this.body = body;
-    this.target = target;
-    this.stiffness = stiffness;
-    this.damping = damping;
-  }
-
-  apply(world) {
-    const dx = this.target.x - this.body.pos.x;
-    const dy = this.target.y - this.body.pos.y;
-
-    const fx = this.stiffness * dx - this.damping * this.body.vel.x;
-    const fy = this.stiffness * dy - this.damping * this.body.vel.y;
-
-    this.body.force.x += fx;
-    this.body.force.y += fy;
-  }
-}
-
 function setupPointerInput(canvas, camera, getWorld) {
   let selectedBody = null;
   let mouseSpring = null;
@@ -66,6 +45,7 @@ function setupPointerInput(canvas, camera, getWorld) {
     if (selectedBody) {
       mouseSpring = new MouseSpring(selectedBody, pointerPosition);
       world.addForce(mouseSpring);
+
       canvas.setPointerCapture(event.pointerId);
     }
   });
@@ -83,7 +63,10 @@ function setupPointerInput(canvas, camera, getWorld) {
     if (!mouseSpring) return;
 
     const world = getWorld();
-    world.forces = world.forces.filter(force => force !== mouseSpring);
+
+    world.forces = world.forces.filter(
+      force => force !== mouseSpring
+    );
 
     mouseSpring = null;
     selectedBody = null;
@@ -91,6 +74,7 @@ function setupPointerInput(canvas, camera, getWorld) {
 
   canvas.addEventListener("pointerup", releasePointer);
   canvas.addEventListener("pointercancel", releasePointer);
+  canvas.addEventListener("lostpointercapture", releasePointer);
 
   return {
     get pointerPosition() {
@@ -103,4 +87,4 @@ function setupPointerInput(canvas, camera, getWorld) {
   };
 }
 
-export { eventToWorld, bodyAt, MouseSpring, setupPointerInput };
+export { eventToWorld, bodyAt, setupPointerInput };
