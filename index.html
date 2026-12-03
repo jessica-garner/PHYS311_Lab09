@@ -1,115 +1,197 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mech 311 - Lab 10 Interactive Simulation</title>
-  <link rel="stylesheet" href="style.css">
+  <title>PHYS 311 - Physics Simulation Lab</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
-  <h1>Mech 311 - Lab 10: Interactive Multi-Body Simulation</h1>
+  <main class="page">
+    <header class="page-header">
+      <h1>Physics Simulation Lab</h1>
+      <p>
+        Explore collisions, gravity, and spring motion using an interactive
+        two-dimensional physics simulation.
+      </p>
+    </header>
 
-  <p>
-    Explore how forces, collisions, and different numerical integrators
-    affect the motion of interacting bodies.
-  </p>
+    <section class="purpose">
+      <h2>Purpose</h2>
+      <p>
+        This simulation demonstrates how forces change an object's motion.
+        Experiment with collisions, gravitational attraction, and spring forces
+        while observing velocity, force, energy, and momentum.
+      </p>
+    </section>
 
-  <div class="controls">
+    <section class="controls" aria-labelledby="controlsHeading">
+      <h2 id="controlsHeading">Simulation Controls</h2>
 
-    <label for="sceneSelect">Choose scene:</label>
-    <select id="sceneSelect">
-      <option value="billiards">Billiards / Ball Pit</option>
-      <option value="gravity">Gravitational N-Body</option>
-      <option value="custom">Student Choice</option>
-    </select>
+      <div class="control-grid">
+        <div class="control-group">
+          <label for="sceneSelect">Simulation scene</label>
+          <select id="sceneSelect">
+            <option value="billiards">Collisions</option>
+            <option value="gravity">Newtonian gravity</option>
+            <option value="custom">Spring motion</option>
+          </select>
+        </div>
 
-    <label for="integratorSelect">Integrator:</label>
-    <select id="integratorSelect">
-      <option value="euler-cromer">Euler-Cromer</option>
-      <option value="verlet">Velocity Verlet</option>
-      <option value="euler">Euler</option>
-    </select>
+        <div class="control-group">
+          <label for="integratorSelect">Integration method</label>
+          <select id="integratorSelect">
+            <option value="euler-cromer">Euler-Cromer</option>
+            <option value="verlet">Velocity Verlet</option>
+            <option value="euler">Euler</option>
+          </select>
+        </div>
 
-    <label for="restitution">Bounciness:</label>
-    <input
-      type="range"
-      id="restitution"
-      min="0"
-      max="1"
-      step="0.1"
-      value="1"
-    >
-    <span id="restitutionValue">1.0</span>
+        <div class="control-group">
+          <label for="restitution">
+            Coefficient of restitution:
+            <output id="restitutionValue">0.90</output>
+          </label>
+          <input
+            id="restitution"
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value="0.9"
+          >
+        </div>
 
-    <label for="gravity">Gravity strength:</label>
-    <input
-      type="range"
-      id="gravity"
-      min="0"
-      max="20"
-      step="0.5"
-      value="9.5"
-    >
-    <span id="gravityValue">9.5</span>
+        <div class="control-group">
+          <label for="gravity">
+            Gravity strength:
+            <output id="gravityValue">9.80</output>
+          </label>
+          <input
+            id="gravity"
+            type="range"
+            min="0"
+            max="20"
+            step="0.5"
+            value="9.8"
+          >
+        </div>
 
-    <label for="springStiffness">Spring stiffness:</label>
-    <input
-      type="range"
-      id="springStiffness"
-      min="1"
-      max="20"
-      step="1"
-      value="8"
-    >
-    <span id="springStiffnessValue">8</span>
+        <div class="control-group">
+          <label for="springStiffness">
+            Spring stiffness:
+            <output id="springStiffnessValue">8.00</output>
+          </label>
+          <input
+            id="springStiffness"
+            type="range"
+            min="1"
+            max="20"
+            step="0.5"
+            value="8"
+          >
+        </div>
 
-    <label for="speed">Simulation speed:</label>
-    <input
-      type="range"
-      id="speed"
-      min="0.25"
-      max="2"
-      step="0.25"
-      value="1"
-    >
-    <span id="speedValue">1.00x</span>
+        <div class="control-group">
+          <label for="speed">
+            Simulation speed:
+            <output id="speedValue">1.00x</output>
+          </label>
+          <input
+            id="speed"
+            type="range"
+            min="0.25"
+            max="2"
+            step="0.25"
+            value="1"
+          >
+        </div>
+      </div>
 
-    <button id="pauseButton">Pause</button>
-    <button id="stepButton">Step</button>
-    <button id="resetButton">Reset</button>
+      <div class="button-row">
+        <button id="pauseButton" type="button">Pause</button>
+        <button id="stepButton" type="button">Single Step</button>
+        <button id="resetButton" type="button">Reset</button>
+      </div>
+    </section>
 
-  </div>
+    <section class="visual-controls" aria-labelledby="visualHeading">
+      <h2 id="visualHeading">Physics Visualizations</h2>
 
-  <h2>Visual Options</h2>
+      <div class="toggle-row">
+        <label>
+          <input id="trailsToggle" type="checkbox" checked>
+          Motion trails
+        </label>
 
-  <div class="visual-controls">
-    <label>
-      <input type="checkbox" id="trailsToggle">
-      Motion trails
-    </label>
+        <label>
+          <input id="velocityToggle" type="checkbox" checked>
+          Velocity vectors
+        </label>
 
-    <label>
-      <input type="checkbox" id="velocityToggle">
-      Velocity vectors
-    </label>
+        <label>
+          <input id="forceToggle" type="checkbox" checked>
+          Force vectors
+        </label>
+      </div>
+    </section>
 
-    <label>
-      <input type="checkbox" id="forceToggle">
-      Force vectors
-    </label>
-  </div>
+    <section class="simulation" aria-labelledby="simulationHeading">
+      <h2 id="simulationHeading">Simulation</h2>
 
-  <div class="simulation-container">
-    <canvas id="canvas" width="900" height="600">
-      Your browser does not support the HTML canvas element.
-      Please use a browser that supports canvas to run this simulation.
-    </canvas>
-  </div>
+      <div class="canvas-container">
+        <canvas
+          id="canvas"
+          width="900"
+          height="600"
+          tabindex="0"
+          aria-label="Interactive two-dimensional physics simulation. Use the mouse or touch to grab and drag objects. Hold Shift while dragging an object to aim a slingshot."
+        >
+          Your browser does not support the HTML canvas element.
+          The physics simulation requires a browser with canvas support.
+        </canvas>
+      </div>
 
-  <script type="module" src="main.js"></script>
+      <p id="cursorCoordinates" aria-live="polite">
+        Cursor: x = 0.00, y = 0.00
+      </p>
+
+      <div id="diagnostics" aria-live="polite">
+        Simulation diagnostics will appear here.
+      </div>
+    </section>
+
+    <section class="instructions">
+      <h2>How to Use</h2>
+
+      <ul>
+        <li>Click and drag a moving object to grab it with a spring force.</li>
+        <li>Hold Shift while clicking and dragging an object to aim a slingshot.</li>
+        <li>Release the mouse or touch to launch the object.</li>
+        <li>Change the scene to explore collisions, gravity, and spring motion.</li>
+        <li>Change the integration method to compare numerical methods.</li>
+        <li>Use the sliders to change simulation parameters.</li>
+        <li>Toggle visualizations to examine different aspects of the motion.</li>
+      </ul>
+
+      <h3>Keyboard Shortcuts</h3>
+      <ul>
+        <li><kbd>Space</kbd> — Pause or resume</li>
+        <li><kbd>.</kbd> — Advance one step while paused</li>
+        <li><kbd>R</kbd> — Reset the simulation</li>
+        <li><kbd>+</kbd> — Increase simulation speed</li>
+        <li><kbd>-</kbd> — Decrease simulation speed</li>
+        <li><kbd>Tab</kbd> — Navigate controls</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>PHYS 311 - Computational Physics Lab 10</p>
+    </footer>
+  </main>
+
+  <script type="module" src="./main.js"></script>
 </body>
-
 </html>
