@@ -1,3 +1,4 @@
+
 import { Vec2 } from "./vec2.js";
 
 class Gravity {
@@ -76,6 +77,27 @@ class Spring {
   }
 }
 
+class MouseSpring {
+  constructor(body, target, stiffness = 80, damping = 12) {
+    this.body = body;
+    this.target = target.clone();
+    this.stiffness = stiffness;
+    this.damping = damping;
+  }
+
+  apply(world) {
+    if (this.body.isStatic) return;
+
+    const displacement = this.target.sub(this.body.pos);
+
+    const springForce = displacement.mul(this.stiffness);
+    const dampingForce = this.body.vel.mul(-this.damping);
+
+    this.body.force.addTo(springForce);
+    this.body.force.addTo(dampingForce);
+  }
+}
+
 class NewtonGravity {
   constructor(G = 1, softening = 0.2) {
     this.G = G;
@@ -126,4 +148,4 @@ class NewtonGravity {
   }
 }
 
-export { Gravity, Drag, Spring, NewtonGravity };
+export { Gravity, Drag, Spring, MouseSpring, NewtonGravity };
