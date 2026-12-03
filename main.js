@@ -1,3 +1,5 @@
+import { setupPointerInput } from "./input.js";
+
 
 import { Vec2 } from "./engine/vec2.js";
 import { Body } from "./engine/body.js";
