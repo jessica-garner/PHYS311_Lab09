@@ -1,23 +1,31 @@
+
+* {
+  box-sizing: border-box;
+}
+
 body {
   font-family: Arial, sans-serif;
   background: #f4f4f4;
+  color: #222;
   margin: 20px;
 }
 
 h1 {
   text-align: center;
+  margin-bottom: 10px;
 }
 
-canvas {
-  display: block;
-  background: white;
-  border: 1px solid black;
-  margin: 20px auto;
+h2 {
+  text-align: center;
+  margin-top: 25px;
 }
 
-
-
-
+p {
+  text-align: center;
+  line-height: 1.5;
+  max-width: 800px;
+  margin: 0 auto 20px;
+}
 
 .controls {
   display: flex;
@@ -25,12 +33,115 @@ canvas {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin: 20px;
-  max-width: 100%;
+  margin: 20px auto;
+  max-width: 1100px;
+  padding: 18px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 8px;
 }
 
-select {
-  padding: 8px;
+label {
+  font-size: 14px;
+}
+
+select,
+button {
+  padding: 8px 12px;
   font-size: 14px;
   border-radius: 5px;
+  border: 1px solid #999;
+}
+
+input[type="range"] {
+  width: 120px;
+  cursor: pointer;
+}
+
+button {
+  background: #4169e1;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #294db5;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #ff9900;
+  outline-offset: 3px;
+}
+
+.visual-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  margin: 15px auto 20px;
+  padding: 15px;
+  max-width: 800px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.visual-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.visual-controls input {
+  width: 16px;
+  height: 16px;
+}
+
+.simulation-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 20px auto;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: white;
+  border: 1px solid black;
+  touch-action: none;
+}
+
+@media (max-width: 600px) {
+  body {
+    margin: 10px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+
+  .controls {
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .controls label {
+    width: 100%;
+  }
+
+  .controls input[type="range"],
+  .controls select {
+    max-width: 100%;
+  }
+
+  .visual-controls {
+    justify-content: flex-start;
+    gap: 15px;
+  }
 }
