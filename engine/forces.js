@@ -2,28 +2,18 @@
 import { Vec2 } from "./vec2.js";
 
 class Gravity {
-  constructor(g = new Vec2(0, -9.81)) {
-    this.g = g.clone();
+  constructor(acceleration = new Vec2(0, -9.8)) {
+    this.acceleration = acceleration.clone();
   }
 
   apply(world) {
     for (const body of world.bodies) {
       if (body.isStatic) continue;
 
-      body.force.addTo(this.g.mul(body.mass));
+      body.force.addTo(
+        this.acceleration.mul(body.mass)
+      );
     }
-  }
-
-  potentialEnergy(world) {
-    let energy = 0;
-
-    for (const body of world.bodies) {
-      if (body.isStatic) continue;
-
-      energy -= body.mass * this.g.y * body.pos.y;
-    }
-
-    return energy;
   }
 }
 
@@ -36,116 +26,138 @@ class Drag {
     for (const body of world.bodies) {
       if (body.isStatic) continue;
 
-      body.force.addTo(body.vel.mul(-this.coefficient));
+      body.force.addTo(
+        body.vel.mul(-this.coefficient)
+      );
     }
   }
 }
 
 class Spring {
-  constructor(bodyA, bodyB, stiffness = 10, restLength = 1) {
+  constructor(
+    bodyA,
+    bodyB,
+    stiffness = 10,
+    restLength = 2,
+    damping = 0.5
+  ) {
     this.bodyA = bodyA;
     this.bodyB = bodyB;
     this.stiffness = stiffness;
     this.restLength = restLength;
+    this.damping = damping;
   }
 
-  apply(world) {
-    const difference = this.bodyB.pos.sub(this.bodyA.pos);
-    const distance = difference.length();
+  apply() {
+    const dx = this.bodyB.pos.x - this.bodyA.pos.x;
+    const dy = this.bodyB.pos.y - this.bodyA.pos.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
 
     if (distance === 0) return;
 
-    const direction = difference.mul(1 / distance);
-    const force = direction.mul(
-      this.stiffness * (distance - this.restLength)
-    );
+    const nx = dx / distance;
+    const ny = dy / distance;
+
+    const stretch = distance - this.restLength;
+
+    const relativeVx = this.bodyB.vel.x - this.bodyA.vel.x;
+    const relativeVy = this.bodyB.vel.y - this.bodyA.vel.y;
+
+    const dampingForce =
+      this.damping * (relativeVx * nx + relativeVy * ny);
+
+    const forceMagnitude =
+      this.stiffness * stretch + dampingForce;
+
+    const fx = forceMagnitude * nx;
+    const fy = forceMagnitude * ny;
 
     if (!this.bodyA.isStatic) {
-      this.bodyA.force.addTo(force);
+      this.bodyA.force.x += fx;
+      this.bodyA.force.y += fy;
     }
 
     if (!this.bodyB.isStatic) {
-      this.bodyB.force.addTo(force.mul(-1));
+      this.bodyB.force.x -= fx;
+      this.bodyB.force.y -= fy;
     }
-  }
-
-  potentialEnergy(world) {
-    const distance = this.bodyB.pos.sub(this.bodyA.pos).length();
-    const stretch = distance - this.restLength;
-
-    return 0.5 * this.stiffness * stretch * stretch;
   }
 }
 
 class MouseSpring {
   constructor(body, target, stiffness = 80, damping = 12) {
     this.body = body;
-    this.target = target.clone();
+    this.target = new Vec2(target.x, target.y);
     this.stiffness = stiffness;
     this.damping = damping;
   }
 
-  apply(world) {
+  setTarget(target) {
+    this.target.x = target.x;
+    this.target.y = target.y;
+  }
+
+  apply() {
     if (this.body.isStatic) return;
 
-    const displacement = this.target.sub(this.body.pos);
+    const dx = this.target.x - this.body.pos.x;
+    const dy = this.target.y - this.body.pos.y;
 
-    const springForce = displacement.mul(this.stiffness);
-    const dampingForce = this.body.vel.mul(-this.damping);
+    const fx =
+      this.stiffness * dx - this.damping * this.body.vel.x;
 
-    this.body.force.addTo(springForce);
-    this.body.force.addTo(dampingForce);
+    const fy =
+      this.stiffness * dy - this.damping * this.body.vel.y;
+
+    this.body.force.x += fx;
+    this.body.force.y += fy;
   }
 }
 
 class NewtonGravity {
-  constructor(G = 1, softening = 0.2) {
+  constructor(G = 1) {
     this.G = G;
-    this.softening = softening;
   }
 
   apply(world) {
-    const bodies = world.bodies;
+    for (let i = 0; i < world.bodies.length; i++) {
+      for (let j = i + 1; j < world.bodies.length; j++) {
+        const bodyA = world.bodies[i];
+        const bodyB = world.bodies[j];
 
-    for (let i = 0; i < bodies.length; i++) {
-      for (let j = i + 1; j < bodies.length; j++) {
-        const a = bodies[i];
-        const b = bodies[j];
+        const dx = bodyB.pos.x - bodyA.pos.x;
+        const dy = bodyB.pos.y - bodyA.pos.y;
 
-        const difference = b.pos.sub(a.pos);
-        const distanceSq = difference.lengthSq()
-          + this.softening * this.softening;
+        const distanceSquared = dx * dx + dy * dy;
 
-        const denominator = Math.pow(distanceSq, 1.5);
+        if (distanceSquared === 0) continue;
 
-        const force = difference.mul(
-          this.G * a.mass * b.mass / denominator
-        );
+        const distance = Math.sqrt(distanceSquared);
 
-        if (!a.isStatic) a.force.addTo(force);
-        if (!b.isStatic) b.force.addTo(force.mul(-1));
+        const forceMagnitude =
+          this.G * bodyA.mass * bodyB.mass / distanceSquared;
+
+        const fx = forceMagnitude * dx / distance;
+        const fy = forceMagnitude * dy / distance;
+
+        if (!bodyA.isStatic) {
+          bodyA.force.x += fx;
+          bodyA.force.y += fy;
+        }
+
+        if (!bodyB.isStatic) {
+          bodyB.force.x -= fx;
+          bodyB.force.y -= fy;
+        }
       }
     }
-  }
-
-  potentialEnergy(world) {
-    let energy = 0;
-    const bodies = world.bodies;
-
-    for (let i = 0; i < bodies.length; i++) {
-      for (let j = i + 1; j < bodies.length; j++) {
-        const difference = bodies[j].pos.sub(bodies[i].pos);
-
-        const distance = Math.sqrt(
-          difference.lengthSq() + this.softening * this.softening
-        );
-
-        energy -= this.G * bodies[i].mass * bodies[j].mass / distance;
-      }
-    }
-
-    return energy;
   }
 }
 
-export { Gravity, Drag, Spring, MouseSpring, NewtonGravity };
+export {
+  Gravity,
+  Drag,
+  Spring,
+  MouseSpring,
+  NewtonGravity
+};
