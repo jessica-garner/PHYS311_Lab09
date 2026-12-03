@@ -1,3 +1,4 @@
+
 class HUD {
   constructor() {
     this.energyStart = null;
@@ -6,12 +7,12 @@ class HUD {
   calculateEnergy(world) {
     let energy = 0;
 
-    // Kinetic energy
+    // Calculate kinetic energy.
     for (const body of world.bodies) {
       energy += body.kineticEnergy();
     }
 
-    // Potential energy from conservative forces
+    // Calculate potential energy.
     for (const force of world.forces) {
       if (typeof force.potentialEnergy === "function") {
         energy += force.potentialEnergy(world);
