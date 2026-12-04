@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orbital Golf</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+  <main class="game-container">
+    <header>
+      <h1>Orbital Golf</h1>
+      <p>Use a planet's gravity to guide your spacecraft toward the target.</p>
+    </header>
+
+    <section class="instructions">
+      <strong>How to play:</strong>
+      Drag from the spacecraft to aim, then release to launch.
+      You can also use the arrow keys to aim and press Enter to launch.
+    </section>
+
+    <section class="game-area">
+      <canvas id="gameCanvas" width="1000" height="600"
+        aria-label="Orbital Golf physics game"></canvas>
+    </section>
+
+    <section class="controls">
+      <button id="launchButton">Launch</button>
+      <button id="resetButton">Reset</button>
+      <button id="debugButton">Debug: Off (D)</button>
+
+      <label>
+        <input type="checkbox" id="conservativeToggle">
+        Conservative test mode
+      </label>
+    </section>
+
+    <section class="status">
+      <p id="gameMessage" aria-live="polite">
+        Aim your spacecraft and launch!
+      </p>
+      <p id="scoreDisplay">Closest distance: --</p>
+    </section>
+
+    <section id="debugPanel" class="debug-panel" hidden>
+      <h2>Debug Information</h2>
+      <p id="energyReadout">Total energy: --</p>
+      <p id="driftReadout">Energy drift: --</p>
+      <p id="momentumReadout">Momentum: --</p>
+      <p id="bodyCountReadout">Body count: --</p>
+      <p id="contactsReadout">Contacts resolved: --</p>
+      <p id="speedReadout">Maximum speed: --</p>
+      <p id="fpsReadout">FPS: --</p>
+    </section>
+
+    <footer>
+      <p>PHYS 311 Final Project — Orbital Golf</p>
+      <p>Physics simulated using Newtonian gravity and Velocity Verlet integration.</p>
+    </footer>
+  </main>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
