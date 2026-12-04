@@ -1,4 +1,10 @@
 
+
+
+function draw() {
+
+
+
 import { Vec2 } from "../engine/vec2.js";
 import { Body } from "../engine/body.js";
 import { World } from "../engine/world.js";
@@ -583,6 +589,7 @@ function draw() {
   drawTarget();
   drawPlanet();
   drawPredictedPath();
+  drawScaleBar();
 
   if (dragging && dragPosition) {
     renderer.setSlingshotPreview({
