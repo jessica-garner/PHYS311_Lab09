@@ -4,21 +4,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Orbital Golf</title>
+  <title>Orbital Golf | PHYS 311 Final Project</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
   <main class="game-container">
+
     <header>
       <h1>Orbital Golf</h1>
-      <p>Use a planet's gravity to guide your spacecraft toward the target.</p>
+      <p>
+        Can you use gravity to guide a spacecraft around a planet
+        and reach the target?
+      </p>
+      <p>
+        Orbital Golf is a two-dimensional physics game that demonstrates
+        how gravity and launch velocity determine an object's trajectory.
+      </p>
     </header>
 
     <section class="instructions">
-      <strong>How to play:</strong>
-      Drag from the spacecraft to aim, then release to launch.
-      You can also use the arrow keys to aim and press Enter to launch.
+      <h2>How to Play</h2>
+      <ul>
+        <li>Drag backward from the spacecraft to aim your launch.</li>
+        <li>Release the mouse to launch the spacecraft.</li>
+        <li>You can also use the arrow keys to adjust your aim.</li>
+        <li>Press Enter to launch and R to reset the game.</li>
+        <li>Try to guide the spacecraft toward the green target.</li>
+      </ul>
+      <p>
+        The yellow dotted line shows the predicted trajectory before launch.
+        After launching, the spacecraft's actual path is displayed.
+      </p>
     </section>
 
     <section class="game-area">
@@ -27,13 +44,14 @@
     </section>
 
     <section class="controls">
+      <h2>Game Controls</h2>
       <button id="launchButton">Launch</button>
       <button id="resetButton">Reset</button>
       <button id="debugButton">Debug: Off (D)</button>
 
       <label>
         <input type="checkbox" id="conservativeToggle">
-        Conservative test mode
+        Conservative test mode (display toggle)
       </label>
     </section>
 
@@ -55,10 +73,102 @@
       <p id="fpsReadout">FPS: --</p>
     </section>
 
+    <section class="instructions">
+      <h2>Physics Behind the Game</h2>
+      <p>
+        The spacecraft moves under the gravitational attraction of a
+        central planet. The gravitational force becomes weaker as the
+        distance between the spacecraft and planet increases.
+      </p>
+
+      <p>The magnitude of the gravitational force is described by:</p>
+
+      <p style="text-align:center; font-size:1.25rem;">
+        F = GMm / r²
+      </p>
+
+      <p>
+        Here, G is the gravitational constant, M is the planet's mass,
+        m is the spacecraft's mass, and r is the distance between them.
+        The game uses a simplified gravitational parameter to calculate
+        the spacecraft's acceleration.
+      </p>
+
+      <p>
+        The simulation uses the Velocity Verlet integration method.
+        This numerical method updates position and velocity using
+        acceleration and is useful for modeling orbital motion.
+      </p>
+    </section>
+
+    <section class="instructions">
+      <h2>What to Notice</h2>
+      <ul>
+        <li>
+          A faster launch can send the spacecraft farther from its starting point.
+        </li>
+        <li>
+          Changing the launch direction changes how closely the spacecraft
+          passes the planet.
+        </li>
+        <li>
+          The planet's gravity continuously changes the spacecraft's velocity
+          and direction.
+        </li>
+        <li>
+          The yellow predicted path helps show how gravity will bend the
+          spacecraft's trajectory.
+        </li>
+      </ul>
+    </section>
+
+    <section class="instructions">
+      <h2>Try This: 15-Second Challenge</h2>
+      <p>
+        Before launching, look at the yellow predicted path. Change your
+        aiming direction using the arrow keys and watch how the path changes.
+        Then launch the spacecraft and see whether its actual trajectory
+        follows the prediction.
+      </p>
+    </section>
+
+    <section class="instructions">
+      <h2>Physics Validation</h2>
+      <p>
+        The simulation was tested using timestep convergence experiments.
+        The results showed approximately second-order accuracy for the
+        Velocity Verlet integrator, consistent with its expected behavior.
+      </p>
+      <p>
+        The convergence test compared simulations using multiple timestep
+        sizes over the same physical time interval. Smaller timesteps
+        produced results closer to the finest-timestep reference solution.
+      </p>
+      <p>
+        <a href="./VALIDATION.md">Read the validation results</a>
+      </p>
+    </section>
+
+    <section class="instructions">
+      <h2>About This Project</h2>
+      <p>
+        Orbital Golf was created for PHYS 311 to explore numerical
+        integration, gravitational motion, and computational physics
+        through an interactive simulation.
+      </p>
+      <p>
+        <a href="./README.md">Project documentation</a> |
+        <a href="https://github.com/jessica-garner/PHYS311_Lab09">
+          GitHub repository
+        </a>
+      </p>
+    </section>
+
     <footer>
       <p>PHYS 311 Final Project — Orbital Golf</p>
-      <p>Physics simulated using Newtonian gravity and Velocity Verlet integration.</p>
+      <p>Newtonian gravity | Velocity Verlet integration | 2D simulation</p>
     </footer>
+
   </main>
 
   <script type="module" src="./main.js"></script>
