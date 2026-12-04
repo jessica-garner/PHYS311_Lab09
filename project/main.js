@@ -1,16 +1,12 @@
 
-
-
-function draw() {
-
-
-
 import { Vec2 } from "../engine/vec2.js";
 import { Body } from "../engine/body.js";
 import { World } from "../engine/world.js";
 import { VelocityVerlet } from "../engine/integrators.js";
 import { Camera } from "../render/camera.js";
 import { Renderer } from "../render/renderer.js";
+
+
 
 // --------------------------------------------------
 // ORBITAL GOLF SETTINGS
