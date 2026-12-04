@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orbital Golf Conservation Tests</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      padding: 24px;
+      line-height: 1.6;
+    }
+    h1 { color: #93c5fd; }
+    pre {
+      background: #1f2937;
+      padding: 16px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Orbital Golf — Conservation Tests</h1>
+  <p>
+    These tests measure energy, momentum, angular momentum,
+    integrator differences, and a high-speed stress case.
+  </p>
+  <p>Open the browser developer console for the complete numerical results.</p>
+  <pre id="status">Running conservation tests...</pre>
+  <script type="module" src="./conservation.js"></script>
+</body>
+</html>
