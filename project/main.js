@@ -497,6 +497,33 @@ function updateDebug() {
 // DRAWING
 // --------------------------------------------------
 
+
+function drawScaleBar() {
+  const barLength = 5 * camera.scale;
+  const x = canvas.width - barLength - 30;
+  const y = canvas.height - 35;
+
+  ctx.save();
+
+  ctx.strokeStyle = "#ffffff";
+  ctx.fillStyle = "#ffffff";
+  ctx.lineWidth = 3;
+  ctx.font = "13px Arial";
+
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + barLength, y);
+  ctx.moveTo(x, y - 5);
+  ctx.lineTo(x, y + 5);
+  ctx.moveTo(x + barLength, y - 5);
+  ctx.lineTo(x + barLength, y + 5);
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.fillText("5 simulation units", x + barLength / 2, y - 10);
+
+  ctx.restore();
+}
 function drawTarget() {
   const screen = camera.toScreen(TARGET_POSITION);
 
