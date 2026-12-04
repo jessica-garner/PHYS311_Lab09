@@ -1,0 +1,35 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orbital Golf Convergence Study</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      padding: 24px;
+    }
+    h1 { color: #93c5fd; }
+    pre {
+      background: #1f2937;
+      padding: 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Orbital Golf — Convergence Study</h1>
+  <p>
+    Headless Velocity Verlet simulation. The spacecraft begins in a
+    circular orbit and is simulated for 60 seconds at several timesteps.
+  </p>
+  <p>Open the browser developer console to view the complete table.</p>
+  <pre id="status">Study running. Open the developer console for results.</pre>
+  <script type="module" src="./convergence.js"></script>
+</body>
+</html>
