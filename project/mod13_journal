@@ -2,30 +2,61 @@
 
 ## What I Built
 
-For my final project, I built **Orbital Golf**, an interactive physics game where the player launches a spacecraft and uses gravity to guide it toward a target. Instead of simply watching an object move, the player has to think about how its initial velocity and direction affect its trajectory around a planet. The project uses gravitational acceleration and numerical integration to simulate the spacecraft's motion. It also includes controls for aiming, launching, resetting, and viewing the predicted trajectory.
+For my final project, I built **Orbital Golf**, an interactive physics game where the player launches a spacecraft and uses gravity to guide it toward a target.
+The project uses gravitational acceleration and numerical integration to simulate the spacecraft's motion. It also includes controls for aiming, launching, resetting, and viewing the predicted trajectory.
+As I developed the project, my original idea became a more complete and usable experience. I wanted to make the game understandable for someone opening it for the first time. I added instructions,
+labeled controls, a description of the physics, and a section explaining what players should notice while experimenting. 
+I then worked on visual details such as the scale bar and units. As documented in my `DECISIONS.md`, I had to make decisions about which features to prioritize and which could be left out. 
+I chose to prioritize a working, understandable game with physics that I could validate rather than spend all my time adding optional features.
 
-As I developed the project, my original idea became a more complete and usable experience. I focused on making the game understandable to someone opening it for the first time. I added instructions, labeled controls, a description of the physics, and a section explaining what players should notice while experimenting. I also worked on visual details such as the scale bar and units. As documented in my `DECISIONS.md`, I had to make decisions about which features to prioritize and which could be left out. I chose to prioritize a working, understandable game with physics that I could validate rather than spend all my time adding optional features.
 
 ## The Hardest Bug
 
-One of the hardest parts of the semester was debugging problems that were not immediately obvious from looking at the screen. With Orbital Golf, I experienced problems where the live webpage did not display the project correctly, even though I had been working on the code. I had to check the browser's developer console, look at the errors, and trace the problem back through the JavaScript files. I learned that a project can have an issue in one file that prevents the rest of the program from running. I also learned not to assume that a webpage is broken just because it takes a little time to load. Getting the project to work consistently required patience and checking the actual behavior rather than repeatedly changing code without knowing the cause.
+One of the hardest parts of the semester was debugging problems that were not immediately obvious from looking at the screen. 
+With Orbital Golf, I experienced problems where the live webpage did not display the project correctly, even though I had been working on the code. 
+I had to check the browser's developer console, look at the errors, and trace the problem back through the JavaScript files.
+I learned that a project can have an issue in one file that prevents the rest of the program from running. 
+I also learned not to assume that a webpage is broken just because it takes a little time to load. 
+Getting the project to work consistently required patience and checking the actual behavior rather than repeatedly changing code without knowing the cause.
 
 ## Peer Review
 
-I was not able to complete the peer-review portion because the discussion area was locked when I went to submit my reviews. This meant I did not have the opportunity to receive and respond to the expected peer feedback in the usual way. I want to be honest about that rather than claim that classmates' suggestions changed my project when they did not. However, thinking about the purpose of peer review helped me recognize that a project needs to make sense to someone other than the person who built it. That influenced the importance I placed on clear instructions, labeled controls, and explaining what the player should observe. I would have liked to receive direct feedback and use it to make another round of improvements.
+I was not able to complete the peer-review portion because the discussion area was locked when I went to submit my reviews. 
+This meant I did not have the opportunity to receive and respond to the expected peer feedback in the usual way. 
+However, thinking about the purpose of peer review helped me recognize that a project needs to make sense to someone other than the person who built it. 
+That influenced the importance I placed on clear instructions, labeled controls, and explaining what the player should observe. \
+I would have liked to receive direct feedback and use it to make another round of improvements.
 
 ## What I Would Do With Another Month
 
-If I had another month, I would improve the game by adding more levels with different gravitational challenges. I would also make the physics and feedback more detailed. For example, I would like to show more information about the spacecraft's speed and energy as it moves, so players could connect what they see with the physics behind it. I would also improve collision handling and make sure the game responds clearly when the spacecraft reaches the target or collides with the planet. Finally, I would spend more time testing the project on different devices and asking other people to use it. I think watching someone interact with the game without my help would reveal things I might overlook.
+If I had another month, I would improve the game by adding more levels with different gravitational challenges.
+I would also make the physics and feedback more detailed. For example, I would like to show more information about the spacecraft's speed and energy as it moves, 
+so players could connect what they see with the physics behind it. I would also improve collision handling and make sure the game responds clearly when the spacecraft 
+reaches the target or collides with the planet. Finally, I would spend more time testing the project on different devices and asking other people to use it. 
+I think watching someone interact with the game without my help would reveal things I might overlook.
 
 ## Week 1 to Now
 
-At the beginning of the semester, numerical physics felt much more straightforward. We started by checking the motion of a falling ball against the equation \(y = \frac{1}{2}gt^2\). At that point, I mainly thought about calculating the position of an object and comparing the result to an equation. Now I understand that numerical physics involves much more than repeatedly updating position and velocity. The size of the timestep matters, the choice of integrator matters, and small numerical errors can accumulate over time.
+At the beginning of the semester, numerical physics felt much more straightforward. 
+We started by checking the motion of a falling ball against the equation \(y = \frac{1}{2}gt^2\).
+At that point, I mainly thought about calculating the position of an object and comparing the result to an equation.
+Now I understand that numerical physics involves much more than repeatedly updating position and velocity. 
+The size of the timestep matters, the choice of integrator matters, and small numerical errors can accumulate over time.
 
-I also understand why validation is important. A simulation looking realistic does not automatically mean that it is correct. We can compare results at different timesteps, check whether an integrator behaves as expected, and monitor quantities such as energy and angular momentum. For my project, the convergence study showed that reducing the timestep brought the numerical result closer to the reference solution. My Velocity Verlet conservation test also showed extremely small energy drift for the standard orbit. These checks gave me a way to support the claim that my simulation was working instead of relying only on how it looked.
+This is also why validation is important because a simulation looking realistic does not automatically mean that it is correct.
+We can compare results at different timesteps, check whether an integrator behaves as expected, and monitor quantities such as energy and angular momentum.
+For my project, the convergence study showed that reducing the timestep brought the numerical result closer to the reference solution. 
+My Velocity Verlet conservation test also showed extremely small energy drift for the standard orbit.
+These checks gave me a way to support the claim that my simulation was working instead of relying only on how it looked.
 
-The biggest change in my understanding is that numerical simulations are models, not perfect representations of reality. They have assumptions, limitations, and errors that need to be understood. I now think more carefully about how a program produces its results and how I can demonstrate that those results are trustworthy.
+The biggest change in my understanding is that numerical simulations are models, not perfect representations of reality.
+They have assumptions, limitations, and errors that need to be understood. I now think more carefully about how a program produces its results 
+and how I can demonstrate that those results are trustworthy.
 
 ## Final Thoughts
 
-This course challenged me because I had to combine physics concepts with programming, debugging, and presenting my work to other people. There were times when getting something to work felt frustrating, especially when a small error prevented an entire webpage from running. However, finishing with a project that people can actually open and interact with is rewarding. I started the semester checking the motion of a falling ball, and I am ending it with an interactive orbital simulation that I built, tested, documented, and published. I have a much better appreciation for the work that goes into creating a reliable numerical model, and I feel more confident taking on projects that combine physics and programming.
+This course challenged me because I had to combine physics concepts with programming, debugging, and presenting my work to other people. 
+There were times when getting something to work felt frustrating, especially when a small error prevented an entire webpage from running.
+However, finishing with a project that people can actually open and interact with is rewarding. 
+I started the semester checking the motion of a falling ball, and I am ending it with an interactive orbital simulation that I built, tested, documented, and published.
+I have a much better appreciation for the work that goes into creating a reliable numerical model, and I feel more confident taking on projects that combine physics and programming.
